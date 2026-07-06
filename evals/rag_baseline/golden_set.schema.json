@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ragflow.local/evals/rag_baseline/golden_set.schema.json",
+  "title": "RAG baseline golden set case",
+  "type": "object",
+  "required": [
+    "id",
+    "question",
+    "dataset_tags",
+    "expected_doc_ids",
+    "expected_chunk_ids",
+    "must_include",
+    "must_not_include",
+    "answer_type",
+    "difficulty",
+    "owner",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataset_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expected_doc_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expected_chunk_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "must_include": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "must_not_include": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "answer_type": {
+      "type": "string",
+      "enum": ["fact", "procedure", "comparison", "refusal", "other"]
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": ["smoke", "normal", "hard"]
+    },
+    "owner": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

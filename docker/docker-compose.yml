@@ -1,0 +1,295 @@
+include:
+  - ./docker-compose-base.yml
+
+services:
+  # Gotenberg: converts Office docs (docx/pptx/xlsx) to PDF via HTTP API
+  # Replaces the broken LibreOffice in-container subprocess approach.
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    container_name: ragflow_gotenberg
+    ports:
+      - "${GOTENBERG_PORT:-3000}:3000"
+    restart: always
+    volumes:
+      - ./gotenberg_myfonts:/usr/share/fonts/winfonts
+    command:
+      - "gotenberg"
+      - "--api-timeout=${GOTENBERG_API_TIMEOUT:-600s}"
+      - "--libreoffice-restart-after=10"
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+    networks:
+      - ragflow
+
+  # MinerU runs on the HOST machine at port 8005.
+  # Office files (docx/pptx/xlsx) are converted to PDF via the gotenberg service.
+
+  rag-cpu:
+    depends_on:
+      mysql:
+        condition: service_healthy
+      es01:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      gotenberg:
+        condition: service_started
+    profiles:
+      - cpu
+    image: ${RAGFLOW_IMAGE}
+    environment:
+      - MINERU_APISERVER=http://host.docker.internal:8005
+      - MINERU_BACKEND=pipeline
+      - MINERU_OUTPUT_DIR=/tmp/mineru_output
+      - MINERU_DELETE_OUTPUT=0
+      - USE_MINERU=false
+      - PDF_GENERATOR_OUTPUT_DIR=/ragflow/doc_gen_new/output/component
+      - GOTENBERG_URL=http://ragflow_gotenberg:3000
+      - GOTENBERG_REQUEST_TIMEOUT_SECONDS=${GOTENBERG_REQUEST_TIMEOUT_SECONDS:-600}
+      - GOTENBERG_FALLBACK_TO_LOCAL_SOFFICE=${GOTENBERG_FALLBACK_TO_LOCAL_SOFFICE:-false}
+      - DOC_GEN_MAX_WORKERS=${DOC_GEN_MAX_WORKERS:-3}
+      - DOC_GEN_QUEUE_LIMIT=${DOC_GEN_QUEUE_LIMIT:-100}
+      - DOC_GEN_PER_USER_LIMIT=${DOC_GEN_PER_USER_LIMIT:-2}
+      - DOC_GEN_PER_USER_QUEUE_LIMIT=${DOC_GEN_PER_USER_QUEUE_LIMIT:-10}
+      - RAGFLOW_AUTH_API_PORTS=${RAGFLOW_AUTH_API_PORTS:-}
+      - RAGFLOW_MAIN_API_PORT=${RAGFLOW_MAIN_API_PORT:-9380}
+      - RAGFLOW_MAIN_API_PORTS=${RAGFLOW_MAIN_API_PORTS:-}
+      - RAGFLOW_HEAVY_API_PORT=${RAGFLOW_HEAVY_API_PORT:-9383}
+      - RAGFLOW_ENABLE_HEAVY_API=${RAGFLOW_ENABLE_HEAVY_API:-}
+      - RAGFLOW_SERVER_BACKLOG=${RAGFLOW_SERVER_BACKLOG:-2048}
+      - RAGFLOW_MAIN_API_NICE=${RAGFLOW_MAIN_API_NICE:-0}
+      - RAGFLOW_HEAVY_API_NICE=${RAGFLOW_HEAVY_API_NICE:-10}
+      - RAGFLOW_MAIN_API_IONICE_CLASS=${RAGFLOW_MAIN_API_IONICE_CLASS:-2}
+      - RAGFLOW_MAIN_API_IONICE_LEVEL=${RAGFLOW_MAIN_API_IONICE_LEVEL:-4}
+      - RAGFLOW_HEAVY_API_IONICE_CLASS=${RAGFLOW_HEAVY_API_IONICE_CLASS:-2}
+      - RAGFLOW_HEAVY_API_IONICE_LEVEL=${RAGFLOW_HEAVY_API_IONICE_LEVEL:-7}
+    env_file: .env
+    networks:
+      - ragflow
+    restart: on-failure
+    cpus: ${RAGFLOW_CONTAINER_CPUS:-8.0}
+    mem_limit: ${RAGFLOW_CONTAINER_MEMORY:-16g}
+    shm_size: ${RAGFLOW_CONTAINER_SHM_SIZE:-2g}
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+      nproc: 65535
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command:
+      - --enable-adminserver
+    ports:
+      - ${SVR_WEB_HTTP_PORT}:80
+      - ${SVR_WEB_HTTPS_PORT}:443
+      - ${SVR_HTTP_PORT}:9380
+      - ${SVR_MAIN_API_SECONDARY_PORT:-9384}:9384
+      - ${SVR_AUTH_API_PORT:-9385}:9385
+      - ${SVR_AUTH_API_SECONDARY_PORT:-9386}:9386
+      - ${SVR_HEAVY_HTTP_PORT:-9383}:9383
+      - ${ADMIN_SVR_HTTP_PORT}:9381
+      - ${SVR_MCP_PORT}:9382
+    volumes:
+      - ./ragflow-logs:/ragflow/logs
+      - ../doc_gen_new/output:/ragflow/doc_gen_new/output
+      - ../doc_gen_new/logs:/ragflow/doc_gen_new/logs
+      - ./nginx/ragflow.conf:/etc/nginx/conf.d/ragflow.conf
+      - ./nginx/proxy.conf:/etc/nginx/proxy.conf
+      - ./nginx/proxy_main.conf:/etc/nginx/proxy_main.conf
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ../history_data_agent:/ragflow/history_data_agent
+      - ./service_conf.yaml.template:/ragflow/conf/service_conf.yaml.template
+      - ./entrypoint.sh:/ragflow/entrypoint.sh
+
+  rag-gpu:
+    depends_on:
+      mysql:
+        condition: service_healthy
+      es01:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      gotenberg:
+        condition: service_started
+    profiles:
+      - gpu
+    image: ${RAGFLOW_IMAGE}
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      - MINERU_APISERVER=${MINERU_APISERVER:-http://ry3.9gpu.com:18034}
+      - MINERU_BACKEND=pipeline
+      - MINERU_OUTPUT_DIR=/tmp/mineru_output
+      - MINERU_DELETE_OUTPUT=0
+      - USE_MINERU=false
+      - PDF_GENERATOR_OUTPUT_DIR=/ragflow/doc_gen_new/output/component
+      - GOTENBERG_URL=http://ragflow_gotenberg:3000
+      - GOTENBERG_REQUEST_TIMEOUT_SECONDS=${GOTENBERG_REQUEST_TIMEOUT_SECONDS:-600}
+      - GOTENBERG_FALLBACK_TO_LOCAL_SOFFICE=${GOTENBERG_FALLBACK_TO_LOCAL_SOFFICE:-false}
+      - DOC_GEN_MAX_WORKERS=${DOC_GEN_MAX_WORKERS:-3}
+      - DOC_GEN_QUEUE_LIMIT=${DOC_GEN_QUEUE_LIMIT:-100}
+      - DOC_GEN_PER_USER_LIMIT=${DOC_GEN_PER_USER_LIMIT:-2}
+      - DOC_GEN_PER_USER_QUEUE_LIMIT=${DOC_GEN_PER_USER_QUEUE_LIMIT:-10}
+      - RAGFLOW_AUTH_API_PORTS=${RAGFLOW_AUTH_API_PORTS:-}
+      - RAGFLOW_MAIN_API_PORT=${RAGFLOW_MAIN_API_PORT:-9380}
+      - RAGFLOW_MAIN_API_PORTS=${RAGFLOW_MAIN_API_PORTS:-}
+      - RAGFLOW_HEAVY_API_PORT=${RAGFLOW_HEAVY_API_PORT:-9383}
+      - RAGFLOW_ENABLE_HEAVY_API=${RAGFLOW_ENABLE_HEAVY_API:-}
+      - RAGFLOW_SERVER_BACKLOG=${RAGFLOW_SERVER_BACKLOG:-2048}
+      - RAGFLOW_MAIN_API_NICE=${RAGFLOW_MAIN_API_NICE:-0}
+      - RAGFLOW_HEAVY_API_NICE=${RAGFLOW_HEAVY_API_NICE:-10}
+      - RAGFLOW_MAIN_API_IONICE_CLASS=${RAGFLOW_MAIN_API_IONICE_CLASS:-2}
+      - RAGFLOW_MAIN_API_IONICE_LEVEL=${RAGFLOW_MAIN_API_IONICE_LEVEL:-4}
+      - RAGFLOW_HEAVY_API_IONICE_CLASS=${RAGFLOW_HEAVY_API_IONICE_CLASS:-2}
+      - RAGFLOW_HEAVY_API_IONICE_LEVEL=${RAGFLOW_HEAVY_API_IONICE_LEVEL:-7}
+    env_file: .env
+    networks:
+      - ragflow
+    restart: on-failure
+    cpus: ${RAGFLOW_CONTAINER_CPUS:-8.0}
+    mem_limit: ${RAGFLOW_CONTAINER_MEMORY:-16g}
+    shm_size: ${RAGFLOW_CONTAINER_SHM_SIZE:-2g}
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+      nproc: 65535
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command:
+      - --enable-adminserver
+    ports:
+      - ${SVR_WEB_HTTP_PORT}:80
+      - ${SVR_WEB_HTTPS_PORT}:443
+      - ${SVR_HTTP_PORT}:9380
+      - ${SVR_MAIN_API_SECONDARY_PORT:-9384}:9384
+      - ${SVR_AUTH_API_PORT:-9385}:9385
+      - ${SVR_AUTH_API_SECONDARY_PORT:-9386}:9386
+      - ${SVR_HEAVY_HTTP_PORT:-9383}:9383
+      - ${ADMIN_SVR_HTTP_PORT}:9381
+      - ${SVR_MCP_PORT}:9382
+    volumes:
+      - ./ragflow-logs:/ragflow/logs
+      - ../doc_gen_new/output:/ragflow/doc_gen_new/output
+      - ../doc_gen_new/logs:/ragflow/doc_gen_new/logs
+      - ./nginx/ragflow.conf:/etc/nginx/conf.d/ragflow.conf
+      - ./nginx/proxy.conf:/etc/nginx/proxy.conf
+      - ./nginx/proxy_main.conf:/etc/nginx/proxy_main.conf
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ../history_data_agent:/ragflow/history_data_agent
+      - ./service_conf.yaml.template:/ragflow/conf/service_conf.yaml.template
+      - ./entrypoint.sh:/ragflow/entrypoint.sh
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           device_ids: ['0']
+    #           capabilities: [gpu]
+
+  # vllm-chat:
+  #   image: vllm:latest
+  #   container_name: vllm_chat
+  #   restart: always
+  #   ports:
+  #     - "8002:8002"
+  #   volumes:
+  #     - /disk/szy/models/vllm:/root/models
+  #   networks:
+  #     - ragflow
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             device_ids: ['3']
+  #             capabilities: [gpu]
+  #   command: >
+  #     --model /root/models/Qwen2.5-3B-Instruct
+  #     --served-model-name qwen3b
+  #     --gpu-memory-utilization 0.3
+  #     --trust-remote-code
+  #     --host 0.0.0.0
+  #     --port 8002
+
+  # vllm-embedding:
+  #   image: vllm:latest
+  #   container_name: vllm_embedding
+  #   restart: always
+  #   ports:
+  #     - "8003:8003"
+  #   volumes:
+  #     - /disk/szy/models/vllm:/root/models
+  #   networks:
+  #     - ragflow
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             device_ids: ['3']
+  #             capabilities: [gpu]
+  #   command: >
+  #     --model /root/models/bge-large-zh-v1.5
+  #     --served-model-name bge-large-zh
+  #     --task embedding
+  #     --gpu-memory-utilization 0.3
+  #     --trust-remote-code
+  #     --host 0.0.0.0
+  #     --port 8003
+
+  # vllm-rerank:
+  #   image: vllm:latest
+  #   container_name: vllm_rerank
+  #   restart: always
+  #   ports:
+  #     - "8004:8004"
+  #   volumes:
+  #     - /disk/szy/models/vllm:/root/models
+  #   networks:
+  #     - ragflow
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             device_ids: ['3']
+  #             capabilities: [gpu]
+  #   command: >
+  #     --model /root/models/bge-reranker-v2-m3
+  #     --served-model-name bge-reranker-v2-m3
+  #     --task rerank
+  #     --gpu-memory-utilization 0.3
+  #     --trust-remote-code
+  #     --host 0.0.0.0
+  #     --port 8004
+
+  # executor:
+  #   depends_on:
+  #     mysql:
+  #       condition: service_healthy
+  #   image: ${RAGFLOW_IMAGE}
+  #   volumes:
+  #     - ./ragflow-logs:/ragflow/logs
+  #     - ./nginx/ragflow.conf:/etc/nginx/conf.d/ragflow.conf
+  #   env_file: .env
+  #   entrypoint: "/ragflow/entrypoint_task_executor.sh 1 3"
+  #   networks:
+  #     - ragflow
+  #   restart: on-failure
+  #   extra_hosts:
+  #     - "host.docker.internal:host-gateway"
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: all
+  #             capabilities: [gpu]

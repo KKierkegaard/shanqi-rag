@@ -1,0 +1,58 @@
+{
+  "name": "rag_baseline_v0",
+  "description": "Evidence-first RAG baseline harness. This config freezes retrieval knobs before real business data arrives.",
+  "api": {
+    "base_url": "http://127.0.0.1:9380",
+    "retrieval_path": "/api/v1/retrieval",
+    "timeout_seconds": 60
+  },
+  "datasets": {
+    "dataset_ids": [],
+    "document_ids": []
+  },
+  "retrieval": {
+    "similarity_threshold": 0.2,
+    "vector_similarity_weight": 0.3,
+    "top_k": 1024,
+    "page": 1,
+    "page_size": 10,
+    "rerank_id": "",
+    "use_kg": false,
+    "toc_enhance": false,
+    "keyword": false,
+    "cross_languages": []
+  },
+  "generation": {
+    "enabled": false,
+    "chat_id": "",
+    "llm_id": "",
+    "verify_chain_enabled": true
+  },
+  "simbert_expansion": {
+    "offline_enabled": false,
+    "online_enabled": false
+  },
+  "quality_gates": {
+    "min_run_success_rate": 1.0,
+    "max_empty_result_rate": 0.2,
+    "max_schema_validation_failures": 0,
+    "max_config_drift_items": 0
+  },
+  "protected_config_keys": [
+    "datasets.dataset_ids",
+    "datasets.document_ids",
+    "retrieval.similarity_threshold",
+    "retrieval.vector_similarity_weight",
+    "retrieval.top_k",
+    "retrieval.page_size",
+    "retrieval.rerank_id",
+    "retrieval.use_kg",
+    "retrieval.toc_enhance",
+    "retrieval.keyword",
+    "retrieval.cross_languages",
+    "generation.llm_id",
+    "generation.verify_chain_enabled",
+    "simbert_expansion.offline_enabled",
+    "simbert_expansion.online_enabled"
+  ]
+}

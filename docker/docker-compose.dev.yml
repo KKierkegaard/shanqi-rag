@@ -1,0 +1,61 @@
+services:
+  rag-cpu:
+    entrypoint:
+      - /bin/bash
+      - /ragflow/entrypoint.dev.sh
+    environment:
+      - RAGFLOW_WEB_DEV_PORT=8000
+    volumes:
+      - ../admin:/ragflow/admin
+      - ../agent:/ragflow/agent
+      - ../agentic_reasoning:/ragflow/agentic_reasoning
+      - ../api:/ragflow/api
+      - ../common:/ragflow/common
+      - ../deepdoc:/ragflow/deepdoc
+      - ../doc_gen_new:/ragflow/doc_gen_new
+      - ../docs:/ragflow/docs
+      - ../graphrag:/ragflow/graphrag
+      - ../mcp:/ragflow/mcp
+      - ../plugin:/ragflow/plugin
+      - ../rag:/ragflow/rag
+      - ../third_party:/ragflow/third_party
+      - ../web:/ragflow/web
+      - ../etomd.py:/ragflow/etomd.py
+      - ../pyproject.toml:/ragflow/pyproject.toml
+      - ../uv.lock:/ragflow/uv.lock
+      - ./dev:/ragflow/docker/dev
+      - ./entrypoint.dev.sh:/ragflow/entrypoint.dev.sh
+      - ./nginx/ragflow.dev.conf:/etc/nginx/conf.d/ragflow.conf
+      - ragflow_web_node_modules:/ragflow/web/node_modules
+
+  rag-gpu:
+    entrypoint:
+      - /bin/bash
+      - /ragflow/entrypoint.dev.sh
+    environment:
+      - RAGFLOW_WEB_DEV_PORT=8000
+    volumes:
+      - ../admin:/ragflow/admin
+      - ../agent:/ragflow/agent
+      - ../agentic_reasoning:/ragflow/agentic_reasoning
+      - ../api:/ragflow/api
+      - ../common:/ragflow/common
+      - ../deepdoc:/ragflow/deepdoc
+      - ../doc_gen_new:/ragflow/doc_gen_new
+      - ../docs:/ragflow/docs
+      - ../graphrag:/ragflow/graphrag
+      - ../mcp:/ragflow/mcp
+      - ../plugin:/ragflow/plugin
+      - ../rag:/ragflow/rag
+      - ../third_party:/ragflow/third_party
+      - ../web:/ragflow/web
+      - ../etomd.py:/ragflow/etomd.py
+      - ../pyproject.toml:/ragflow/pyproject.toml
+      - ../uv.lock:/ragflow/uv.lock
+      - ./dev:/ragflow/docker/dev
+      - ./entrypoint.dev.sh:/ragflow/entrypoint.dev.sh
+      - ./nginx/ragflow.dev.conf:/etc/nginx/conf.d/ragflow.conf
+      - ragflow_web_node_modules:/ragflow/web/node_modules
+
+volumes:
+  ragflow_web_node_modules:

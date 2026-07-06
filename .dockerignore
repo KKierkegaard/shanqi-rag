@@ -1,0 +1,22 @@
+uv-cache.tar.gz
+
+# Runtime logs and local caches are not build inputs.
+*.log
+docker/ragflow-logs/
+doc_gen_new/logs/
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+.venv/
+doc_gen_new/.venv/
+
+web/node_modules/
+web/dist/
+web/build/
+
+tmp/
+temp/

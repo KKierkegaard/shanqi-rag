@@ -1,0 +1,26 @@
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { IModalProps } from '@/interfaces/common';
+import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
+import { BeginQuery } from '../interface';
+import AgentChatBox from './box';
+
+export function ChatSheet({
+  hideModal,
+  beginParams,
+}: IModalProps<any> & { beginParams?: BeginQuery[] }) {
+  const { t } = useTranslation();
+
+  return (
+    <Sheet open modal={false} onOpenChange={hideModal}>
+      <SheetContent
+        className={cn('top-20 bottom-0 p-0 flex flex-col h-auto')}
+        onInteractOutside={(e) => e.preventDefault()}
+      >
+        <SheetTitle className="hidden"></SheetTitle>
+        <div className="pl-5 pt-2">{t('flow.operationResults')}</div>
+        <AgentChatBox beginParams={beginParams} isTaskMode></AgentChatBox>
+      </SheetContent>
+    </Sheet>
+  );
+}

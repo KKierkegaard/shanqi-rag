@@ -1,0 +1,25 @@
+version: "3.9"
+
+services:
+  doc-gen:
+    image: doc-gen:1.0
+    container_name: doc-gen
+    working_dir: /app
+    command: ["python", "app.py"]
+    ports:
+      - "5000:5000"
+    environment:
+      DOC_GEN_ROOT: /app
+      DOC_GEN_RUNTIME_ROOT: /app/runtime
+      FLASK_DEBUG: "false"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./app.py:/app/app.py
+      - ./templates:/app/templates
+      - ./a1:/app/a1
+      - ./a2-1:/app/a2-1
+      - ./a2-2:/app/a2-2
+      - ./a2-3:/app/a2-3
+      - ./tools:/app/tools
+      - ./runtime:/app/runtime
+    restart: unless-stopped

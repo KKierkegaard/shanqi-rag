@@ -1,0 +1,266 @@
+.mask-path {
+  stroke-width: 8;
+  ::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    stroke-dasharray: 660;
+    stroke-dashoffset: 0;
+    stroke: #d11818;
+    stroke-width: 8;
+    fill: none;
+  }
+}
+@keyframes glow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -650;
+  }
+}
+
+@keyframes highlight-flow {
+  0% {
+    stroke-dashoffset: 50;
+  }
+  100% {
+    stroke-dashoffset: -600;
+  } /* 15+300-30=285 */
+}
+.animate-glow {
+  animation: glow 16s infinite linear;
+}
+.animate-highlight {
+  animation: highlight-flow 16s linear infinite;
+}
+
+.paused {
+  .animate-glow,
+  .animate-highlight {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes login-ambient-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  45% {
+    transform: translate3d(34px, -28px, 0) scale(1.08);
+  }
+  70% {
+    transform: translate3d(-18px, 20px, 0) scale(0.96);
+  }
+}
+
+@keyframes login-scan-flow {
+  0% {
+    transform: translateX(-34%);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.32;
+  }
+  62% {
+    opacity: 0.18;
+  }
+  100% {
+    transform: translateX(34%);
+    opacity: 0;
+  }
+}
+
+@keyframes login-orbit-spin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes login-title-breathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 18px 34px rgba(29, 102, 129, 0.08));
+    transform: translateY(0);
+  }
+  50% {
+    filter: drop-shadow(0 24px 46px rgba(0, 190, 180, 0.18));
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes login-pulse-flow {
+  0% {
+    background-position: 100% 0;
+    opacity: 0.46;
+  }
+  50% {
+    opacity: 0.92;
+  }
+  100% {
+    background-position: -100% 0;
+    opacity: 0.46;
+  }
+}
+
+.login-ambient,
+.login-scan {
+  pointer-events: none;
+  position: absolute;
+}
+
+.login-ambient {
+  border-radius: 9999px;
+  filter: blur(42px);
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+  animation: login-ambient-float 14s ease-in-out infinite;
+}
+
+.login-ambient-one {
+  top: 12%;
+  left: 6%;
+  width: 280px;
+  height: 280px;
+  background: rgba(0, 190, 180, 0.24);
+}
+
+.login-ambient-two {
+  right: 6%;
+  bottom: 10%;
+  width: 340px;
+  height: 340px;
+  background: rgba(64, 132, 255, 0.2);
+  animation-delay: -5s;
+}
+
+.login-scan {
+  inset: -20% -35%;
+  background: linear-gradient(
+    105deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.46) 48%,
+    rgba(0, 190, 180, 0.12) 50%,
+    transparent 64%
+  );
+  animation: login-scan-flow 9s ease-in-out infinite;
+}
+
+.login-orbit {
+  position: absolute;
+  top: 50%;
+  left: 46%;
+  width: 500px;
+  height: 500px;
+  border-radius: 9999px;
+  background:
+    linear-gradient(#eef6fb, #eef6fb) padding-box,
+    conic-gradient(
+        from 0deg,
+        rgba(0, 190, 180, 0),
+        rgba(0, 190, 180, 0.5),
+        rgba(67, 134, 255, 0.26),
+        rgba(0, 190, 180, 0)
+      )
+      border-box;
+  border: 1px solid transparent;
+  opacity: 0.54;
+  transform: translate(-50%, -50%);
+  animation: login-orbit-spin 18s linear infinite;
+}
+
+.login-orbit-delay {
+  width: 390px;
+  height: 390px;
+  opacity: 0.38;
+  animation-duration: 26s;
+  animation-direction: reverse;
+}
+
+.login-title-glow {
+  animation: login-title-breathe 5.8s ease-in-out infinite;
+}
+
+.login-pulse-line {
+  width: min(560px, 72vw);
+  height: 2px;
+  margin-left: 8px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 190, 180, 0.88),
+    rgba(75, 141, 255, 0.72),
+    transparent
+  );
+  background-size: 200% 100%;
+  box-shadow: 0 0 28px rgba(0, 190, 180, 0.22);
+  animation: login-pulse-flow 3.6s ease-in-out infinite;
+}
+
+//////////////////////////////////////////////////////////////////////////
+.perspective-1000 {
+  perspective: 1000px;
+  -webkit-perspective: 1000px;
+  overflow: hidden;
+  min-height: 560px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  will-change: transform;
+}
+.transform-style-3d {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition-duration: 0.4s;
+  will-change: transform;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden; /* Chrome、Safari */
+  -moz-backface-visibility: hidden; /* Firefox */
+  -ms-backface-visibility: hidden; /* Internet Explorer */
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
+}
+.rotate-y-0 {
+  transform: rotateY(0deg);
+  -webkit-transform: rotateY(0deg);
+}
+
+.login-form-card {
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #00beb4,
+      #4b8dff,
+      transparent
+    );
+  }
+}
+
+@media (max-width: 640px) {
+  .perspective-1000 {
+    min-height: 520px;
+  }
+}

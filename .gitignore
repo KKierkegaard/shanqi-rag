@@ -1,0 +1,27 @@
+# logs
+*.log
+logs/
+
+# runtime
+flask_session/
+
+# models / data
+huggingface.co/
+history_data_agent/
+nltk_data/
+
+# python cache
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# build
+ragflow.egg-info/
+docker-images/
+
+# vscode
+.vscode/
+
+# env
+.env

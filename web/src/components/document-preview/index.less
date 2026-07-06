@@ -1,0 +1,12 @@
+.documentContainer {
+  width: 100%;
+  min-width: 0;
+  // height: calc(100vh - 284px);
+  height: calc(100vh - 180px);
+  position: relative;
+  /* 勿覆盖 PdfHighlighter 的 overflow：宽表 PDF 需横向滚动，hidden 会裁切右侧 */
+  :global(.Highlight--scrolledTo .Highlight__part) {
+    overflow-x: hidden;
+    background-color: rgba(255, 226, 143, 1);
+  }
+}
